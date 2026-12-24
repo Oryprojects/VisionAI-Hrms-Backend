@@ -11,7 +11,7 @@ pipeline {
 
     environment {
         IMAGE      = 'oryprojectsdocker/visionai-backend'
-        DEPLOYMENT = 'vision-backend'
+        DEPLOYMENT = 'visionai-backend'
     }
 
     stages {
