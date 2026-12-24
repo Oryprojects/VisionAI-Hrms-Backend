@@ -18,6 +18,7 @@ import com.hrms.repository.LeaveBalanceRepository;
 import com.hrms.repository.UserRepository;
 import com.hrms.repository.LeaveDayDetailRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,7 +44,12 @@ public class LeaveService {
     // drift from IST on servers provisioned with UTC as default and silently skew review/approval
     // timestamps shown to users. Anchor to Asia/Kolkata explicitly, matching the zone already used
     // by the scheduled jobs (see TimesheetScheduler).
-    private static final ZoneId APP_ZONE = ZoneId.of("Asia/Kolkata");
+    @Value("${app.timezone:Asia/Kolkata}")
+    private String appTimezone = "Asia/Kolkata";
+
+    private ZoneId appZone() {
+        return ZoneId.of(appTimezone);
+    }
 
     @Autowired
     private LeaveRepository leaveRepository;
@@ -443,7 +449,7 @@ public class LeaveService {
         if (rmHandlesAll && approverIsRm && atRmStage) {
             // First (RM-stage) approval — advance the sub-stage, keep PENDING, do not finalize.
             leave.setApprovalStage("PENDING_RM_AS_HR_APPROVAL");
-            leave.setReviewedAt(LocalDateTime.now(APP_ZONE));
+            leave.setReviewedAt(LocalDateTime.now(appZone()));
             Leave staged = leaveRepository.save(leave);
             if (staged.getEmployee().getUser() != null) {
                 notificationService.createNotification(
@@ -458,7 +464,7 @@ public class LeaveService {
 
         leave.setStatus(LeaveStatus.APPROVED);
         leave.setApprovedBy(approver);
-        leave.setReviewedAt(LocalDateTime.now(APP_ZONE));
+        leave.setReviewedAt(LocalDateTime.now(appZone()));
 
         // Stamp the HR-stage stand-in when the RM finalized in place of a disabled HR.
         if (rmHandlesAll && approverIsRm) {
@@ -467,7 +473,7 @@ public class LeaveService {
                     .orElse(approver.getUsername());
             leave.setHrStageApprovedByName(approverName);
             leave.setHrStageApprovedByRole("REPORTING_MANAGER");
-            leave.setHrStageApprovedAt(LocalDateTime.now(APP_ZONE));
+            leave.setHrStageApprovedAt(LocalDateTime.now(appZone()));
             leave.setHrDisabledReroute(true);
         }
 
@@ -512,7 +518,7 @@ public class LeaveService {
         leave.setStatus(LeaveStatus.REJECTED);
         leave.setRejectionReason(reason);
         leave.setApprovedBy(approver);
-        leave.setReviewedAt(LocalDateTime.now(APP_ZONE));
+        leave.setReviewedAt(LocalDateTime.now(appZone()));
 
         Leave rejected = leaveRepository.save(leave);
 
@@ -818,7 +824,7 @@ public class LeaveService {
 
         List<Leave> pending = leaveRepository.findByEmployeeIdAndStatus(employeeId, LeaveStatus.PENDING);
         int transferred = 0;
-        LocalDateTime now = LocalDateTime.now(APP_ZONE);
+        LocalDateTime now = LocalDateTime.now(appZone());
         for (Leave leave : pending) {
             if (!Boolean.TRUE.equals(leave.getTransferredFromAdmin())) {
                 leave.setTransferredFromAdmin(true);

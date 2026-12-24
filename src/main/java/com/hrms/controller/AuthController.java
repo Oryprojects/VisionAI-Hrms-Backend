@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Random;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -47,6 +48,9 @@ public class AuthController {
 
     @Autowired
     private JwtUtils jwtUtils;
+
+    @Value("${app.password-reset.otp-expiry-minutes:10}")
+    private int otpExpiryMinutes = 10;
 
     @Autowired
     private EmployeeRepository employeeRepository;
@@ -113,7 +117,7 @@ public class AuthController {
             User user = userOptional.get();
             String otp = String.format("%06d", new Random().nextInt(999999));
             user.setResetPasswordOtp(otp);
-            user.setOtpExpiry(LocalDateTime.now().plusMinutes(10));
+            user.setOtpExpiry(LocalDateTime.now().plusMinutes(otpExpiryMinutes));
             userRepository.save(user);
 
             try {

@@ -15,6 +15,7 @@ import com.hrms.service.ClientTimesheetEmailService;
 import com.hrms.service.ClientTimesheetWeekCompletion;
 import com.hrms.service.EmployeeCodeResolver;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +52,8 @@ public class ClientTimesheetScheduler {
      * Asia/Kolkata, and it needs {@code @EnableScheduling}, which
      * {@link com.hrms.config.SchedulerConfig} provides.
      */
-    private static final String JST = "Asia/Tokyo";
+    @Value("${app.client-timesheet.timezone:Asia/Tokyo}")
+    private String timezone = "Asia/Tokyo";
 
     /** Log types, distinct from the internal module's so the two never dedupe each other out. */
     private static final String EMPLOYEE_REMINDER = "CLIENT_TIMESHEET_WEEKLY_REMINDER";
@@ -95,10 +97,10 @@ public class ClientTimesheetScheduler {
      * date gets nothing — a reminder they cannot act on is noise, and it would train them to
      * ignore the ones that matter.
      */
-    @Scheduled(cron = "0 0 13 * * FRI", zone = JST)
+    @Scheduled(cron = "${app.client-timesheet.reminder-cron:0 0 13 * * FRI}", zone = "${app.client-timesheet.timezone:Asia/Tokyo}")
     @Transactional
     public void clientTimesheetWeeklyReminderJob() {
-        runWeeklyReminder(LocalDate.now(ZoneId.of(JST)));
+        runWeeklyReminder(LocalDate.now(ZoneId.of(timezone)));
     }
 
     /**
@@ -115,7 +117,7 @@ public class ClientTimesheetScheduler {
         LocalDate weekStart = weekCompletion.weekStartOf(today);
 
         System.out.println("[ClientTimesheetScheduler] Weekly reminder job for week starting " + weekStart
-                + " (" + JST + ")");
+                + " (" + timezone + ")");
 
         int sent = 0;
         for (AssignedEmployee assigned : assignedEmployees()) {
@@ -164,10 +166,10 @@ public class ClientTimesheetScheduler {
      * containing today started on Saturday and is still open; the closed week is the one before
      * it.
      */
-    @Scheduled(cron = "0 0 10 * * MON", zone = JST)
+    @Scheduled(cron = "${app.client-timesheet.summary-cron:0 0 10 * * MON}", zone = "${app.client-timesheet.timezone:Asia/Tokyo}")
     @Transactional
     public void clientTimesheetAdminSummaryJob() {
-        runAdminSummary(LocalDate.now(ZoneId.of(JST)));
+        runAdminSummary(LocalDate.now(ZoneId.of(timezone)));
     }
 
     /**
@@ -182,7 +184,7 @@ public class ClientTimesheetScheduler {
         LocalDate weekEnd = weekStart.plusDays(6);
 
         System.out.println("[ClientTimesheetScheduler] Admin summary job for week " + weekStart
-                + " to " + weekEnd + " (" + JST + ")");
+                + " to " + weekEnd + " (" + timezone + ")");
 
         if (notificationLogRepository.existsByEmployeeIsNullAndWeekStartAndNotificationType(
                 weekStart, ADMIN_SUMMARY)) {

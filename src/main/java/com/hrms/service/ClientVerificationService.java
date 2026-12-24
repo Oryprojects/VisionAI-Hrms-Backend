@@ -8,6 +8,7 @@ import com.hrms.model.Employee;
 import com.hrms.repository.CompanyDetailRepository;
 import com.hrms.repository.EmployeeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -31,8 +32,11 @@ import java.util.stream.Collectors;
 public class ClientVerificationService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
-    private static final int OTP_EXPIRY_MINUTES = 15;
-    private static final int EMPLOYEE_RESEND_COOLDOWN_SECONDS = 30;
+    @Value("${app.client-otp.expiry-minutes:15}")
+    private int otpExpiryMinutes = 15;
+
+    @Value("${app.client-otp.resend-cooldown-seconds:30}")
+    private int employeeResendCooldownSeconds = 30;
 
     @Autowired
     private EmployeeRepository employeeRepository;
@@ -100,7 +104,7 @@ public class ClientVerificationService {
     public String issueAndSendOtp(Employee employee) {
         String otp = String.format("%06d", RANDOM.nextInt(1_000_000));
         employee.setClientOtp(passwordEncoder.encode(otp)); // hashed at rest
-        employee.setClientOtpExpiry(LocalDateTime.now().plusMinutes(OTP_EXPIRY_MINUTES));
+        employee.setClientOtpExpiry(LocalDateTime.now().plusMinutes(otpExpiryMinutes));
         employeeRepository.save(employee);
 
         String to = resolveEmail(employee);
@@ -202,8 +206,8 @@ public class ClientVerificationService {
         }
         // Enforce the 30s cooldown: last generation = current expiry - 15 min.
         if (employee.getClientOtpExpiry() != null) {
-            LocalDateTime lastGenerated = employee.getClientOtpExpiry().minusMinutes(OTP_EXPIRY_MINUTES);
-            LocalDateTime nextAllowed = lastGenerated.plusSeconds(EMPLOYEE_RESEND_COOLDOWN_SECONDS);
+            LocalDateTime lastGenerated = employee.getClientOtpExpiry().minusMinutes(otpExpiryMinutes);
+            LocalDateTime nextAllowed = lastGenerated.plusSeconds(employeeResendCooldownSeconds);
             if (LocalDateTime.now().isBefore(nextAllowed)) {
                 throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                         "Please wait a few seconds before requesting another OTP.");

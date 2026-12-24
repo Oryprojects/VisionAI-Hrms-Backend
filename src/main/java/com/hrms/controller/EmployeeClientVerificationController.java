@@ -22,7 +22,6 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/client-timesheet")
-@CrossOrigin(origins = "http://localhost:3000")
 public class EmployeeClientVerificationController {
 
     @Autowired

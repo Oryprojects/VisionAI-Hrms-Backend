@@ -6,6 +6,7 @@ import com.hrms.model.Employee;
 import com.hrms.repository.CompanyDetailRepository;
 import com.hrms.repository.EmployeeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +21,12 @@ public class CompanyDetailController {
 
     @Autowired
     private EmployeeRepository employeeRepository;
+
+    @Value("${app.company.default-id:PENDING}")
+    private String defaultCompanyId = "PENDING";
+
+    @Value("${app.company.default-email:pending@visionai.com}")
+    private String defaultCompanyEmail = "pending@visionai.com";
 
     @GetMapping("/missing")
     public ResponseEntity<?> getEmployeesWithoutDetails() {
@@ -43,10 +50,10 @@ public class CompanyDetailController {
         details.setEmployee(employee);
         // Ensure visionaiId and visionaiMailId are set (defaults to oryfolksId and oryfolksMailId if not provided)
         if (details.getVisionaiId() == null || details.getVisionaiId().isBlank()) {
-            details.setVisionaiId(details.getOryfolksId() != null ? details.getOryfolksId() : "PENDING");
+            details.setVisionaiId(details.getOryfolksId() != null ? details.getOryfolksId() : defaultCompanyId);
         }
         if (details.getVisionaiMailId() == null || details.getVisionaiMailId().isBlank()) {
-            details.setVisionaiMailId(details.getOryfolksMailId() != null ? details.getOryfolksMailId() : "pending@visionai.com");
+            details.setVisionaiMailId(details.getOryfolksMailId() != null ? details.getOryfolksMailId() : defaultCompanyEmail);
         }
         CompanyDetail saved = companyDetailRepository.save(details);
         

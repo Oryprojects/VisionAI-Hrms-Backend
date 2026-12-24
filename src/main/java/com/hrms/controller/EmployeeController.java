@@ -7,6 +7,7 @@ import com.hrms.service.EmployeeService;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ResponseEntity;
@@ -18,8 +19,16 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/employees")
-// @CrossOrigin(origins = "http://localhost:3000") // OPTIONAL – can remove if global CORS exists
 public class EmployeeController {
+
+    @Value("${app.employee-id.prefix.hr:VA-HR}")
+    private String hrIdPrefix = "VA-HR";
+
+    @Value("${app.employee-id.prefix.employee:VA-IT}")
+    private String employeeIdPrefix = "VA-IT";
+
+    @Value("${app.company.email-domain:visionai.com}")
+    private String companyEmailDomain = "visionai.com";
 
     @Autowired
     private EmployeeService employeeService;
@@ -45,8 +54,8 @@ public class EmployeeController {
         // Determine role prefix
         String rolePrefix;
         switch (role.toUpperCase()) {
-            case "HR":         rolePrefix = "VA-HR"; break;
-            case "EMPLOYEE":   rolePrefix = "VA-IT"; break;
+            case "HR":         rolePrefix = hrIdPrefix; break;
+            case "EMPLOYEE":   rolePrefix = employeeIdPrefix; break;
             default:
                 return ResponseEntity.badRequest()
                         .body(ApiResponse.error("Invalid role: " + role));
@@ -86,7 +95,7 @@ public class EmployeeController {
         if (!emailPrefix.isEmpty()) {
             String finalEmail = emailPrefix;
             int count = 1;
-            while (companyDetailRepository.findByOryfolksMailId(finalEmail + "@visionai.com").isPresent()) {
+            while (companyDetailRepository.findByOryfolksMailId(finalEmail + "@" + companyEmailDomain).isPresent()) {
                 finalEmail = emailPrefix + count;
                 count++;
             }

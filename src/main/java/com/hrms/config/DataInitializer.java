@@ -8,6 +8,7 @@ import com.hrms.repository.EmployeeReportingRepository;
 import com.hrms.repository.EmployeeRepository;
 import com.hrms.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -25,6 +26,15 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final EmployeeRepository employeeRepository;
     private final EmployeeReportingRepository reportingRepository;
+
+    @Value("${app.seed.default-phone:9000000000}")
+    private String defaultPhone = "9000000000";
+
+    @Value("${app.seed.default-dob:1990-01-01}")
+    private String defaultDob = "1990-01-01";
+
+    @Value("${app.seed.default-gender:Other}")
+    private String defaultGender = "Other";
 
     @Override
     @Transactional
@@ -46,9 +56,9 @@ public class DataInitializer implements CommandLineRunner {
                 emp.setLastName("User");
                 
                 // Add required fields to avoid validation errors
-                emp.setPhoneNumber("9000000000"); // Default dummy phone
-                emp.setDateOfBirth(LocalDate.of(1990, 1, 1)); // Default DOB
-                emp.setGender("Other");
+                emp.setPhoneNumber(defaultPhone);
+                emp.setDateOfBirth(LocalDate.parse(defaultDob));
+                emp.setGender(defaultGender);
 
                 emp.setActive(true);
                 employeeRepository.save(emp);

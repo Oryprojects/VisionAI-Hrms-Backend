@@ -16,7 +16,9 @@ public class JwtUtils {
 
     @Value("${jwt.secret}")
     private String jwtSecret;
-    private final int jwtExpirationMs = 86400000; // 24 hours
+
+    @Value("${jwt.expiration-ms:86400000}")
+    private int jwtExpirationMs = 86400000; // 24 hours
 
     private Key key() {
         return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));

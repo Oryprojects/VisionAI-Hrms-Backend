@@ -4,6 +4,7 @@ import com.hrms.model.*;
 import com.hrms.repository.*;
 import com.hrms.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,16 +41,19 @@ public class TimesheetScheduler {
     @Autowired
     private EmailService emailService;
 
+    @Value("${app.timesheet.timezone:Asia/Kolkata}")
+    private String timezone = "Asia/Kolkata";
+
     /**
      * Timesheet Weekly Reminder (Employee)
      * Scheduled job every Friday at 1:00 PM IST (Asia/Kolkata).
      * For each active employee, checks if current week's timesheet is submitted.
      * If NOT submitted, sends a reminder email.
      */
-    @Scheduled(cron = "0 0 13 * * FRI", zone = "Asia/Kolkata")
+    @Scheduled(cron = "${app.timesheet.reminder-cron:0 0 13 * * FRI}", zone = "${app.timesheet.timezone:Asia/Kolkata}")
     @Transactional
     public void timesheetWeeklyReminderJob() {
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+        LocalDate today = LocalDate.now(ZoneId.of(timezone));
         LocalDate weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate weekEnd = weekStart.plusDays(6);
 
@@ -103,10 +107,10 @@ public class TimesheetScheduler {
      * Checks previous week's timesheet submissions across all employees.
      * Sends Pending list summary or All-Clear confirmation to Admin.
      */
-    @Scheduled(cron = "0 0 10 * * MON", zone = "Asia/Kolkata")
+    @Scheduled(cron = "${app.timesheet.summary-cron:0 0 10 * * MON}", zone = "${app.timesheet.timezone:Asia/Kolkata}")
     @Transactional
     public void adminTimesheetSummaryJob() {
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+        LocalDate today = LocalDate.now(ZoneId.of(timezone));
         LocalDate prevWeekStart = today.minusWeeks(1).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate prevWeekEnd = prevWeekStart.plusDays(6);
         String weekRange = prevWeekStart + " to " + prevWeekEnd;

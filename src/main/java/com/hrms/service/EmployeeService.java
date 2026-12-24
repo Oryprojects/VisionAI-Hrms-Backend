@@ -41,6 +41,7 @@ import com.hrms.model.LeaveStatus;
 import com.hrms.service.LeaveBalanceService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -118,6 +119,12 @@ public class EmployeeService {
     // rerouting of timesheets/leaves (Part 1/7).
     @Autowired
     private TimesheetService timesheetService;
+
+    @Value("${app.default-employee-password:}")
+    private String defaultEmployeePassword = "";
+
+    @Value("${app.company.default-id:PENDING}")
+    private String defaultCompanyId = "PENDING";
 
     @Autowired
     private LeaveService leaveService;
@@ -318,7 +325,7 @@ public class EmployeeService {
         if (dto.getOryfolksId() != null || dto.getCorporateEmail() != null || dto.getDesignation() != null) {
             com.hrms.model.CompanyDetail companyDetail = new com.hrms.model.CompanyDetail();
             companyDetail.setEmployee(saved);
-            String oryfolksId = dto.getOryfolksId() != null ? dto.getOryfolksId() : "PENDING";
+            String oryfolksId = dto.getOryfolksId() != null ? dto.getOryfolksId() : defaultCompanyId;
             String oryfolksMailId = dto.getCorporateEmail() != null ? dto.getCorporateEmail() : dto.getEmail();
             companyDetail.setOryfolksId(oryfolksId);
             companyDetail.setVisionaiId(oryfolksId);  // Set visionaiId to match oryfolksId
@@ -355,7 +362,12 @@ public class EmployeeService {
                 userRole = Role.HR;
             }
 
-            String initialPassword = "emp123"; // Same default the Add Employee screen shows
+            if (defaultEmployeePassword == null || defaultEmployeePassword.isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Default employee password is not configured (DEFAULT_EMPLOYEE_PASSWORD)");
+            }
+            String initialPassword = defaultEmployeePassword;
 
             User user = new User();
             user.setUsername(username);

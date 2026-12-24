@@ -8,6 +8,7 @@ import com.hrms.model.User;
 import com.hrms.repository.EmployeeRepository;
 import com.hrms.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,9 +31,12 @@ public class AdminUserController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Value("${app.default-employee-password}")
+    private String defaultEmployeePassword;
+
     /**
      * Create a login user for an existing employee with role EMPLOYEE.
-     * Default password: emp123
+     * Uses the configured app.default-employee-password (DEFAULT_EMPLOYEE_PASSWORD).
      */
     @PostMapping("/employee")
     public ResponseEntity<ApiResponse<User>> createEmployeeUser(
@@ -70,11 +74,17 @@ public class AdminUserController {
                     "This employee already has a user account");
         }
 
+        if (defaultEmployeePassword == null || defaultEmployeePassword.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Default employee password is not configured");
+        }
+
         // Create user
         User user = new User();
         user.setUsername(request.getEmployeeId());
         user.setEmail(request.getEmail());
-        user.setPassword(passwordEncoder.encode("emp123"));
+        user.setPassword(passwordEncoder.encode(defaultEmployeePassword));
         user.setRole(Role.EMPLOYEE);
         user.setActive(true);
 
@@ -86,6 +96,6 @@ public class AdminUserController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Employee user created successfully. Default password: emp123", savedUser));
+                .body(ApiResponse.success("Employee user created successfully.", savedUser));
     }
 }

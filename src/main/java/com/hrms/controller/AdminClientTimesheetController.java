@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/api/admin/client-timesheets")
-@CrossOrigin(origins = "http://localhost:3000")
 public class AdminClientTimesheetController {
 
     @Autowired

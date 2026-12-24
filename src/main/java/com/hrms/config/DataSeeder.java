@@ -3,6 +3,7 @@ package com.hrms.config;
 import com.hrms.model.*;
 import com.hrms.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -33,6 +34,27 @@ public class DataSeeder implements CommandLineRunner {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Value("${app.seed.admin-password:}")
+    private String seedAdminPassword = "";
+
+    @Value("${app.seed.admin-email-domain:hrms.com}")
+    private String seedAdminEmailDomain = "hrms.com";
+
+    @Value("${app.seed.default-phone-prefix:000000000}")
+    private String defaultPhonePrefix = "000000000";
+
+    @Value("${app.seed.default-dob:1990-01-01}")
+    private String defaultDob = "1990-01-01";
+
+    @Value("${app.leave.default-casual:10.0}")
+    private double defaultCasualLeaves = 10.0;
+
+    @Value("${app.leave.default-sick:6.0}")
+    private double defaultSickLeaves = 6.0;
+
+    @Value("${app.leave.default-earned:12.0}")
+    private double defaultEarnedLeaves = 12.0;
 
     @Override
     public void run(String... args) {
@@ -75,13 +97,16 @@ public class DataSeeder implements CommandLineRunner {
                 System.out.println("✓ Default departments created");
 
                 // Create 4 Admin users with corresponding Employee records
-                System.out.println(">>> Creating 4 Admin logins (admin1, admin2, admin3, admin4)...");
-                for (int i = 1; i <= 4; i++) {
-                    String username = "admin" + i;
-                    createAdminWithEmployee(username, username + "@hrms.com", "admin123", adminDept);
+                if (seedAdminPassword == null || seedAdminPassword.isBlank()) {
+                    System.err.println("WARNING: DEFAULT_ADMIN_PASSWORD (app.seed.admin-password) is not set. Skipping default admin creation.");
+                } else {
+                    System.out.println(">>> Creating 4 Admin logins (admin1, admin2, admin3, admin4)...");
+                    for (int i = 1; i <= 4; i++) {
+                        String username = "admin" + i;
+                        createAdminWithEmployee(username, username + "@" + seedAdminEmailDomain, seedAdminPassword, adminDept);
+                    }
+                    System.out.println("✓ 4 Admin users and employees created using configured admin password");
                 }
-                
-                System.out.println("✓ 4 Admin users and employees created with password: admin123");
             } else {
                 System.out.println("=== Admin data already exists, skipping fresh reset ===");
             }
@@ -156,8 +181,8 @@ public class DataSeeder implements CommandLineRunner {
         // would spell it "Admin4 null".
         emp.setLastName("");
         emp.setEmail(email);
-        emp.setPhoneNumber("000000000" + username.charAt(username.length()-1));
-        emp.setDateOfBirth(LocalDate.of(1990, 1, 1));
+        emp.setPhoneNumber(defaultPhonePrefix + username.charAt(username.length()-1));
+        emp.setDateOfBirth(LocalDate.parse(defaultDob));
         emp.setGender("Male");
         emp.setDepartment(dept);
         emp.setActive(true);
@@ -169,11 +194,11 @@ public class DataSeeder implements CommandLineRunner {
             if (leaveBalanceRepository.findByEmployeeId(employee.getId()).isEmpty()) {
                 LeaveBalance balance = new LeaveBalance();
                 balance.setEmployee(employee);
-                balance.setCasualLeavesTotal(10.0);
+                balance.setCasualLeavesTotal(defaultCasualLeaves);
                 balance.setCasualLeavesUsed(0.0);
-                balance.setSickLeavesTotal(6.0);
+                balance.setSickLeavesTotal(defaultSickLeaves);
                 balance.setSickLeavesUsed(0.0);
-                balance.setEarnedLeavesTotal(12.0);
+                balance.setEarnedLeavesTotal(defaultEarnedLeaves);
                 balance.setEarnedLeavesUsed(0.0);
                 leaveBalanceRepository.save(balance);
             }

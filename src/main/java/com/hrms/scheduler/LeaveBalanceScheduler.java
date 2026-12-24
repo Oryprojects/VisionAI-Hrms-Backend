@@ -25,7 +25,7 @@ public class LeaveBalanceScheduler {
      * Also catches up any balance whose currentYear is behind the calendar year
      * (e.g. a row that missed the Jan 1 job because the server was down).
      */
-    @Scheduled(cron = "0 0 0 * * *")
+    @Scheduled(cron = "${app.leave.refresh-cron:0 0 0 * * *}")
     @Transactional
     public void refreshAllLeaveBalances() {
         int thisYear = LocalDate.now().getYear();
@@ -54,7 +54,7 @@ public class LeaveBalanceScheduler {
      *   - Casual + Earned: roll unused balance into carriedForward (capped at one cycle).
      *   - All other types: reset used counters; totals are re-stamped to annual entitlement.
      */
-    @Scheduled(cron = "0 5 0 1 1 *")
+    @Scheduled(cron = "${app.leave.rollover-cron:0 5 0 1 1 *}")
     @Transactional
     public void runYearEndRollover() {
         List<LeaveBalance> all = leaveBalanceRepository.findAll();
