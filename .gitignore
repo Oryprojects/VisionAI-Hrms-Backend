@@ -1,0 +1,11 @@
+# Environment files (NEVER commit these!)
+.env
+.env.*
+!.env.example
+
+# Build output
+target/
+
+# Runtime user uploads & local data exports
+uploads/
+users.json
