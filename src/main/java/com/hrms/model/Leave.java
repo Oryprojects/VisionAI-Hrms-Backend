@@ -79,9 +79,10 @@ public class Leave {
 
     @PrePersist
     protected void onCreate() {
-        // Anchor to the business timezone (Asia/Kolkata) rather than the JVM/host default zone,
-        // so submittedAt/reviewedAt stay consistent regardless of where the server is deployed.
-        submittedAt = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
+        // Fallback to Asia/Kolkata only if caller (e.g. LeaveService using app.timezone) didn't already set submittedAt.
+        if (submittedAt == null) {
+            submittedAt = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
+        }
     }
     
     // Getters and Setters

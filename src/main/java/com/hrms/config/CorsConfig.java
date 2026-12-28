@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 @Configuration
 public class CorsConfig {
 
-    @Value("${app.cors.allowed-origins:http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:3000,http://localhost,http://localhost:80,http://localhost:8081,http://127.0.0.1,http://127.0.0.1:80,http://127.0.0.1:8081}")
+    @Value("${app.cors.allowed-origins:https://hrms.vision.jp,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:3000,http://localhost,http://localhost:80,http://localhost:8081,http://127.0.0.1,http://127.0.0.1:80,http://127.0.0.1:8081}")
     private String allowedOrigins;
 
     @Bean

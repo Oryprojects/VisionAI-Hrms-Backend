@@ -214,6 +214,7 @@ public class LeaveService {
         leave.setReason(dto.getReason());
         leave.setStatus(LeaveStatus.PENDING);
         leave.setDaysCount(daysRequested);
+        leave.setSubmittedAt(LocalDateTime.now(appZone()));
 
         // Disabled HR/RM rerouting (Part 4). Leaves stay single-stage normally; only when
         // HR is disabled and the RM stands in does the RM approve in two steps.
