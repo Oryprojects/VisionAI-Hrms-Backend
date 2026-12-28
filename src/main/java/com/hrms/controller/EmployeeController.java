@@ -39,6 +39,16 @@ public class EmployeeController {
     @Autowired
     private com.hrms.repository.EmployeeRepository employeeRepository;
 
+    @Value("${app.default-employee-password:}")
+    private String defaultEmployeePassword = "";
+
+    // Shown on the Add Employee screen
+    @GetMapping("/default-password")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
+    public java.util.Map<String, String> getDefaultPassword() {
+        return java.util.Map.of("password", defaultEmployeePassword);
+    }
+
     @Autowired
     private com.hrms.repository.CompanyDetailRepository companyDetailRepository;
 
