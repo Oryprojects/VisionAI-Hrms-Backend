@@ -483,17 +483,20 @@ class ClientTimesheetReminderEmailTest {
      */
     @Test
     void bothJobsAreScheduledInJapanStandardTime() throws Exception {
+        // Resolves each ${property:default} to its default
+        org.springframework.core.env.PropertyResolver defaults =
+                new org.springframework.mock.env.MockEnvironment();
         org.springframework.scheduling.annotation.Scheduled friday = ClientTimesheetScheduler.class
                 .getMethod("clientTimesheetWeeklyReminderJob")
                 .getAnnotation(org.springframework.scheduling.annotation.Scheduled.class);
-        assertEquals("0 0 13 * * FRI", friday.cron());
-        assertEquals("Asia/Tokyo", friday.zone());
+        assertEquals("0 0 13 * * FRI", defaults.resolvePlaceholders(friday.cron()));
+        assertEquals("Asia/Tokyo", defaults.resolvePlaceholders(friday.zone()));
 
         org.springframework.scheduling.annotation.Scheduled monday = ClientTimesheetScheduler.class
                 .getMethod("clientTimesheetAdminSummaryJob")
                 .getAnnotation(org.springframework.scheduling.annotation.Scheduled.class);
-        assertEquals("0 0 10 * * MON", monday.cron());
-        assertEquals("Asia/Tokyo", monday.zone());
+        assertEquals("0 0 10 * * MON", defaults.resolvePlaceholders(monday.cron()));
+        assertEquals("Asia/Tokyo", defaults.resolvePlaceholders(monday.zone()));
     }
 
     /** Fixed dates are only meaningful if the calendar underneath them is what it claims. */
