@@ -22,6 +22,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/client-timesheets")
+@CrossOrigin(origins = "${app.cors.controller-origin-3000:http://localhost:3000}")
 public class ClientTimesheetController {
 
     @Autowired

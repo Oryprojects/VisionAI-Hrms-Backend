@@ -12,6 +12,7 @@ import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/attendance")
+@CrossOrigin(origins = "${app.cors.controller-origin-5173:http://localhost:5173}", allowCredentials = "true") // Specific origin for credentials support
 public class AttendanceController {
 
     @Autowired

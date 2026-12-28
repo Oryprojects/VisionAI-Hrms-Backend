@@ -25,6 +25,7 @@ import com.hrms.model.Leave;
 
 @RestController
 @RequestMapping("/api/leaves")
+@CrossOrigin(origins = "${app.cors.controller-origin-3000:http://localhost:3000}")
 public class LeaveController {
 
     @Autowired

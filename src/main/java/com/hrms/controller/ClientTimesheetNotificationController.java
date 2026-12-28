@@ -23,6 +23,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/client-timesheet/notifications")
+@CrossOrigin(origins = "${app.cors.controller-origin-3000:http://localhost:3000}")
 public class ClientTimesheetNotificationController {
 
     private static final int MAX_PAGE_SIZE = 50;
