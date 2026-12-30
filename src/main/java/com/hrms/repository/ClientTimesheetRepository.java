@@ -18,12 +18,13 @@ import java.util.List;
 @Repository
 public interface ClientTimesheetRepository extends JpaRepository<ClientTimesheet, Long> {
 
+    // PostgreSQL cannot infer the type of a date parameter in "? IS NULL", hence the casts
     @Query("SELECT DISTINCT ct FROM ClientTimesheet ct JOIN FETCH ct.employee e LEFT JOIN FETCH ct.approvedBy WHERE " +
             "(:employeeId IS NULL OR ct.employee.id = :employeeId) AND " +
             "(:clientName IS NULL OR ct.clientName = :clientName) AND " +
             "(:status IS NULL OR ct.status = :status) AND " +
-            "(:fromDate IS NULL OR ct.date >= :fromDate) AND " +
-            "(:toDate IS NULL OR ct.date <= :toDate) " +
+            "(cast(:fromDate as date) IS NULL OR ct.date >= :fromDate) AND " +
+            "(cast(:toDate as date) IS NULL OR ct.date <= :toDate) " +
             "ORDER BY ct.date DESC, ct.id DESC")
     List<ClientTimesheet> findWithFilters(@Param("employeeId") Long employeeId,
             @Param("clientName") String clientName,

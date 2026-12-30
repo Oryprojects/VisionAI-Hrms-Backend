@@ -34,11 +34,12 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
 
         List<Timesheet> findByDateBetween(LocalDate startDate, LocalDate endDate);
 
+        // PostgreSQL cannot infer the type of a date parameter in "? IS NULL", hence the casts
         @Query("SELECT DISTINCT t FROM Timesheet t JOIN FETCH t.employee e LEFT JOIN FETCH e.user WHERE " +
                         "(:employeeId IS NULL OR t.employee.id = :employeeId) AND " +
                         "(:excludeUserId IS NULL OR t.employee.user.id <> :excludeUserId) AND " +
-                        "(:fromDate IS NULL OR t.date >= :fromDate) AND " +
-                        "(:toDate IS NULL OR t.date <= :toDate) AND " +
+                        "(cast(:fromDate as date) IS NULL OR t.date >= :fromDate) AND " +
+                        "(cast(:toDate as date) IS NULL OR t.date <= :toDate) AND " +
                         "(:status IS NULL OR t.status = :status)")
         List<Timesheet> findWithFilters(@Param("employeeId") Long employeeId,
                         @Param("excludeUserId") Long excludeUserId,
@@ -49,8 +50,8 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
         @Query("SELECT DISTINCT t FROM Timesheet t JOIN FETCH t.employee e LEFT JOIN FETCH e.user WHERE " +
                         "(:employeeId IS NULL OR t.employee.id = :employeeId) AND " +
                         "(:excludeUserId IS NULL OR t.employee.user.id <> :excludeUserId) AND " +
-                        "(:fromDate IS NULL OR t.date >= :fromDate) AND " +
-                        "(:toDate IS NULL OR t.date <= :toDate) AND " +
+                        "(cast(:fromDate as date) IS NULL OR t.date >= :fromDate) AND " +
+                        "(cast(:toDate as date) IS NULL OR t.date <= :toDate) AND " +
                         "(t.status IN :statuses)")
         List<Timesheet> findWithFiltersAndStatusIn(@Param("employeeId") Long employeeId,
                         @Param("excludeUserId") Long excludeUserId,
